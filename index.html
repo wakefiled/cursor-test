@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>Pikachu Volleyball</title>
+    <style>
+        body {
+            background: #f8d030;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            min-height: 100vh;
+            margin: 0;
+            font-family: sans-serif;
+            padding-top: 2rem;
+        }
+        .card {
+            background: white;
+            padding: 1.5rem 2rem;
+            border-radius: 15px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+            text-align: center;
+            margin-bottom: 1.5rem;
+        }
+        h1 { color: #e53935; margin: 0 0 0.5rem; }
+        .status { color: #2e7d32; font-weight: bold; }
+        canvas {
+            border: 4px solid #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.25);
+            background: linear-gradient(#87ceeb 0%, #87ceeb 60%, #f4e3b2 60%, #f4e3b2 100%);
+        }
+        .help {
+            margin-top: 0.75rem;
+            color: #3e2723;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h1>Pikachu Volleyball</h1>
+        <p>로컬에서 돌아가는 피카츄 배구 클론입니다.</p>
+        <p class="status">좌측: A/D/W · 우측: ←/→/↑ · Space: 시작/재시작</p>
+        <p>브라우저 창을 그대로 두고 키보드로 두 명이 함께 플레이할 수 있습니다.</p>
+    </div>
+    <canvas id="gameCanvas" width="960" height="540"></canvas>
+    <div class="help">
+        MENU: Space 시작 · P: 일시정지/해제 · R: 게임 오버 후 다시 시작
+    </div>
+    <script type="module" src="src/main.js"></script>
+</body>
+</html>

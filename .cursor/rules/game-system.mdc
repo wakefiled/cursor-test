@@ -1,0 +1,33 @@
+---
+description: 게임 루프, 점수 관리, 입력 처리 등 전체적인 게임 운영 로직을 위한 규칙
+globs: src/main.js, src/systems/*.js, src/GameLoop.js
+---
+
+# Game System Rules
+
+게임의 실행 흐름을 제어하고, 승패 판정 및 사용자 인터페이스와의 상호작용을 관리하기 위한 지침입니다.
+
+## 1. 게임 루프 (Game Loop) 관리
+- **Fixed Timestep**: 프레임 레이트에 상관없이 일정한 게임 속도를 유지하기 위해 `requestAnimationFrame` 내에서 델타 타임(dt)을 계산하여 업데이트 로직에 전달합니다.
+- **Update vs Draw**: 상태를 변경하는 로직(Update)과 화면에 그리는 로직(Draw)을 엄격히 분리하여 실행합니다.
+
+## 2. 점수 및 승리 조건 (Score & Win Condition)
+- **Score Logic**: 공이 바닥에 닿았을 때 어느 진영인지를 판별하여 점수를 가산합니다.
+- **Set Progress**: 설정된 목표 점수(예: 15점)에 먼저 도달하는 플레이어를 감시하고, 승리 시 게임을 `PAUSED` 또는 `GAMEOVER` 상태로 전환합니다.
+- **Service Change**: 득점한 플레이어가 다음 서브권을 갖도록 게임 상태를 초기화합니다.
+
+## 3. 입력 시스템 (Input Handling)
+- **Input Mapping**: 키보드 이벤트를 추상화하여 관리합니다 (예: `ArrowUp` -> `PLAYER2_JUMP`). 이는 추후 컨트롤러 지원이나 모바일 터치 입력으로 확장하기 쉽게 하기 위함입니다.
+- **Buffer Input**: 짧은 순간의 키 입력을 놓치지 않도록 현재 프레임에서 눌린 키 상태를 스냅샷으로 저장하여 물리 로직에서 참조하게 합니다.
+
+## 4. 게임 상태 관리 (Game States)
+- 게임은 최소한 다음과 같은 상태를 가집니다: `MENU`, `READY`, `PLAYING`, `SCORED`, `GAMEOVER`.
+- 상태 전환 시 필요한 초기화 로직(예: `READY` 상태 진입 시 공 위치 리셋)을 명확히 정의합니다.
+
+## 5. UI 및 오버레이 (UI & Overlay)
+- 점수판, 게임 메시지(Ready?, Point!, Game Over)는 게임 월드 좌표가 아닌 스크린 좌표(UI Layer)에 렌더링합니다.
+- 게임 일시정지(Pause) 기능을 구현하여 `ESC` 키 입력 시 `update` 로직이 중단되도록 합니다.
+
+## 6. 확장성 및 설정
+- 1인용(AI 대전)과 2인용(로컬 대전) 모드를 구분할 수 있는 플래그를 관리합니다.
+- 난이도 설정(AI의 반응 속도 등)을 외부에서 주입받을 수 있는 구조로 설계합니다.
