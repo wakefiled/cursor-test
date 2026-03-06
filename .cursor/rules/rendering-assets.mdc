@@ -18,6 +18,8 @@ globs: src/renderer/*.js, src/assets/**/*, src/entities/Sprite.js
 ## 3. 스프라이트 및 애니메이션 (Sprite Animation)
 - **Sprite Sheets**: 개별 이미지 파일보다는 스프라이트 시트(Sprite Sheet) 형식을 권장하며, 각 프레임의 좌표(x, y, width, height)를 JSON 형태의 메타데이터로 관리합니다.
 - **Flip Rendering**: 플레이어가 왼쪽/오른쪽을 바라볼 때 이미지를 별도로 만들지 않고, `ctx.scale(-1, 1)`을 이용한 캔버스 반전 기법을 사용하여 렌더링 효율을 높입니다.
+- **Player-specific Sprites**: 좌/우 플레이어는 서로 다른 캐릭터 스프라이트를 사용합니다.
+  - 각 플레이어는 자신의 스프라이트를 식별할 수 있는 key(예: `player1`, `player2`) 또는 별도 이미지 참조를 가지며, `Renderer`는 이 정보를 기반으로 좌측/우측 플레이어를 다른 이미지로 렌더링합니다.
 
 ## 4. 레이어 시스템 (Layering)
 - **Z-Index**: 배경(Background) -> 네트(Net) -> 캐릭터(Players) -> 공(Ball) -> UI(Score/Text) 순서로 렌더링 레이어를 엄격히 준수합니다.

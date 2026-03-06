@@ -25,7 +25,7 @@ export class Ball {
   resetForServe(serveSide, leftPlayer, rightPlayer) {
     const server = serveSide === "left" ? leftPlayer : rightPlayer;
     // 공을 서버 플레이어의 머리 바로 위에서 시작
-    this.y = server.y - this.radius - 8;
+    this.y = server.y - this.radius - 100;
     this.vy = 0;
     if (serveSide === "left") {
       this.x = leftPlayer.x + leftPlayer.width / 2;

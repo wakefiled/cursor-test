@@ -58,7 +58,7 @@ export class Player {
       this.x = Math.max(0, Math.min(this.x, NET_X - this.width));
     } else {
       const rightMinX = NET_X + NET_WIDTH;
-      this.x = Math.max(rightMinX, Math.min(this.x, 960 - this.width));
+      this.x = Math.max(rightMinX, Math.min(this.x, CANVAS_WIDTH - this.width));
     }
   }
 

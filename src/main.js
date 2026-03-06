@@ -14,36 +14,61 @@ function init() {
   canvas.width = CANVAS_WIDTH;
   canvas.height = CANVAS_HEIGHT;
 
-  const gameStateManager = new GameStateManager();
-  const scoreManager = new ScoreManager(gameStateManager);
+  const playerImageLeft = new Image();
+  const playerImageRight = new Image();
+  let loaded = 0;
 
-  const leftPlayer = new Player("left");
-  const rightPlayer = new Player("right");
-  leftPlayer.resetPosition();
-  rightPlayer.resetPosition();
+  function tryStart() {
+    if (loaded < 2) return;
+    const gameStateManager = new GameStateManager();
+    const scoreManager = new ScoreManager(gameStateManager);
 
-  const ball = new Ball();
-  ball.resetForServe(scoreManager.serveSide, leftPlayer, rightPlayer);
-  const net = new Net();
+    const leftPlayer = new Player("left");
+    const rightPlayer = new Player("right");
+    leftPlayer.resetPosition();
+    rightPlayer.resetPosition();
 
-  const inputHandler = new InputHandler();
-  inputHandler.attach();
+    const ball = new Ball();
+    ball.resetForServe(scoreManager.serveSide, leftPlayer, rightPlayer);
+    const net = new Net();
 
-  const renderer = new Renderer(canvas, gameStateManager, scoreManager);
+    const inputHandler = new InputHandler();
+    inputHandler.attach();
 
-  const loop = new GameLoop({
-    canvas,
-    renderer,
-    inputHandler,
-    gameStateManager,
-    scoreManager,
-    leftPlayer,
-    rightPlayer,
-    ball,
-    net,
-  });
+    const renderer = new Renderer(
+      canvas,
+      gameStateManager,
+      scoreManager,
+      playerImageLeft,
+      playerImageRight
+    );
 
-  loop.start();
+    const loop = new GameLoop({
+      canvas,
+      renderer,
+      inputHandler,
+      gameStateManager,
+      scoreManager,
+      leftPlayer,
+      rightPlayer,
+      ball,
+      net,
+    });
+
+    loop.start();
+  }
+
+  playerImageLeft.onload = () => {
+    loaded += 1;
+    tryStart();
+  };
+  playerImageRight.onload = () => {
+    loaded += 1;
+    tryStart();
+  };
+
+  playerImageLeft.src = "resource/pikachu.png";
+  playerImageRight.src = "resource/yadon.png";
 }
 
 window.addEventListener("load", init);

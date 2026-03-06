@@ -4,11 +4,10 @@ import {
   NET_HEIGHT,
   NET_WIDTH,
   NET_X,
-  BALL_RADIUS,
   BALL_RESTITUTION_WALL,
   GRAVITY,
-  PLAYER_HEIGHT,
   PLAYER_MAX_FALL_SPEED,
+  AIR_FRICTION,
 } from "../../constants.js";
 
 export function clamp(v, min, max) {
@@ -23,6 +22,11 @@ export function applyGravity(body, dt, maxFallSpeed = PLAYER_MAX_FALL_SPEED) {
 export function integratePosition(body, dt) {
   body.x += body.vx * dt;
   body.y += body.vy * dt;
+}
+
+export function applyAirFriction(body, dt) {
+  const drag = 1 - AIR_FRICTION * dt;
+  body.vx *= drag;
 }
 
 export function resolvePlayerFloorCollision(player) {
@@ -40,6 +44,13 @@ export function resolveBallWallCollision(ball) {
   } else if (ball.x + ball.radius > CANVAS_WIDTH) {
     ball.x = CANVAS_WIDTH - ball.radius;
     ball.vx = -ball.vx * BALL_RESTITUTION_WALL;
+  }
+}
+
+export function resolveBallCeilingCollision(ball) {
+  if (ball.y - ball.radius < 0) {
+    ball.y = ball.radius;
+    ball.vy = Math.abs(ball.vy) * BALL_RESTITUTION_WALL;
   }
 }
 
@@ -68,7 +79,7 @@ export function resolveBallNetCollision(ball) {
   }
 }
 
-export function resolveBallPlayerCollision(ball, player, sideDir, baseSpeedX) {
+export function resolveBallPlayerCollision(ball, player) {
   const px = player.x;
   const py = player.y;
   const pw = player.width;
@@ -81,9 +92,38 @@ export function resolveBallPlayerCollision(ball, player, sideDir, baseSpeedX) {
   const distSq = dx * dx + dy * dy;
 
   if (distSq < ball.radius * ball.radius) {
-    ball.y = py - ball.radius - 1;
-    ball.vy = -Math.abs(ball.vy) || -PLAYER_HEIGHT * 15;
-    ball.vx = baseSpeedX * sideDir;
+    // 충돌 지점 기준 법선 벡터 계산 (플레이어 중심 → 공)
+    const centerX = px + pw / 2;
+    const centerY = py + ph / 2;
+    let nx = ball.x - centerX;
+    let ny = ball.y - centerY;
+    const len = Math.hypot(nx, ny) || 1;
+    nx /= len;
+    ny /= len;
+
+    // 공을 플레이어 밖으로 살짝 밀어냄
+    const overlap = ball.radius - Math.sqrt(distSq || 0);
+    if (overlap > 0) {
+      ball.x += nx * overlap;
+      ball.y += ny * overlap;
+    }
+
+    // 속도를 법선에 대해 반사 (v' = v - 2(v·n)n)
+    const restitution = 1.05; // 플레이어와의 충돌은 약간 에너지를 추가해 더 튀게 함
+    const dot = ball.vx * nx + ball.vy * ny;
+    ball.vx = (ball.vx - 2 * dot * nx) * restitution;
+    ball.vy = (ball.vy - 2 * dot * ny) * restitution;
+
+    // 플레이어 이동 방향이 강할수록 공이 더 멀리/높이 튀도록 추가 가속을 부여
+    const moveInfluence = 0.6;
+    ball.vx += player.vx * moveInfluence;
+
+    // 너무 아래로 떨어지는 경우 위쪽으로 보정하고, 점프감 강화를 위해 세기 약간 증가
+    if (ball.vy > 0) {
+      ball.vy *= -0.9;
+    } else {
+      ball.vy *= 1.1;
+    }
   }
 }
 

@@ -10,11 +10,13 @@ import {
 import { GAME_STATE } from "../constants.js";
 
 export class Renderer {
-  constructor(canvas, gameStateManager, scoreManager) {
+  constructor(canvas, gameStateManager, scoreManager, playerImageLeft, playerImageRight) {
     this.canvas = canvas;
     this.ctx = canvas.getContext("2d");
     this.gameStateManager = gameStateManager;
     this.scoreManager = scoreManager;
+    this.playerImageLeft = playerImageLeft || null;
+    this.playerImageRight = playerImageRight || null;
     if (this.ctx && this.ctx.imageSmoothingEnabled !== undefined) {
       this.ctx.imageSmoothingEnabled = false;
     }
@@ -51,30 +53,58 @@ export class Renderer {
     const ctx = this.ctx;
     if (!ctx) return;
     ctx.save();
-    ctx.fillStyle = "#ffeb3b";
-    ctx.beginPath();
-    ctx.ellipse(
-      Math.round(leftPlayer.x + leftPlayer.width / 2),
-      Math.round(leftPlayer.y + leftPlayer.height / 2),
-      leftPlayer.width / 2,
-      leftPlayer.height / 2,
-      0,
-      0,
-      Math.PI * 2
-    );
-    ctx.fill();
+    const hasLeft = this.playerImageLeft && this.playerImageLeft.complete;
+    const hasRight = this.playerImageRight && this.playerImageRight.complete;
+    if (hasLeft || hasRight) {
+      const lpX = Math.round(leftPlayer.x);
+      const lpY = Math.round(leftPlayer.y);
+      const rpX = Math.round(rightPlayer.x);
+      const rpY = Math.round(rightPlayer.y);
+      if (hasLeft) {
+        ctx.drawImage(
+          this.playerImageLeft,
+          lpX,
+          lpY,
+          leftPlayer.width,
+          leftPlayer.height
+        );
+      }
+      if (hasRight) {
+        ctx.drawImage(
+          this.playerImageRight,
+          rpX,
+          rpY,
+          rightPlayer.width,
+          rightPlayer.height
+        );
+      }
+    } else {
+      // fallback: 기존 노란색 타원
+      ctx.fillStyle = "#ffeb3b";
+      ctx.beginPath();
+      ctx.ellipse(
+        Math.round(leftPlayer.x + leftPlayer.width / 2),
+        Math.round(leftPlayer.y + leftPlayer.height / 2),
+        leftPlayer.width / 2,
+        leftPlayer.height / 2,
+        0,
+        0,
+        Math.PI * 2
+      );
+      ctx.fill();
 
-    ctx.beginPath();
-    ctx.ellipse(
-      Math.round(rightPlayer.x + rightPlayer.width / 2),
-      Math.round(rightPlayer.y + rightPlayer.height / 2),
-      rightPlayer.width / 2,
-      rightPlayer.height / 2,
-      0,
-      0,
-      Math.PI * 2
-    );
-    ctx.fill();
+      ctx.beginPath();
+      ctx.ellipse(
+        Math.round(rightPlayer.x + rightPlayer.width / 2),
+        Math.round(rightPlayer.y + rightPlayer.height / 2),
+        rightPlayer.width / 2,
+        rightPlayer.height / 2,
+        0,
+        0,
+        Math.PI * 2
+      );
+      ctx.fill();
+    }
     ctx.restore();
   }
 

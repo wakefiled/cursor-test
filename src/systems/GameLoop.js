@@ -2,13 +2,14 @@ import { GAME_STATE, ROUND_DELAY } from "../constants.js";
 import {
   applyGravity,
   integratePosition,
+  applyAirFriction,
   resolvePlayerFloorCollision,
   resolveBallNetCollision,
   resolveBallPlayerCollision,
   resolveBallWallCollision,
+  resolveBallCeilingCollision,
 } from "../core/physics/Physics.js";
-import { NET_WIDTH, NET_X } from "../constants.js";
-import { BALL_BASE_SPEED_X, JUMP_VELOCITY } from "../constants.js";
+import { NET_WIDTH, NET_X, JUMP_VELOCITY } from "../constants.js";
 
 export class GameLoop {
   constructor({
@@ -108,24 +109,18 @@ export class GameLoop {
     integratePosition(this.leftPlayer, dt);
     integratePosition(this.rightPlayer, dt);
     integratePosition(this.ball, dt);
+    applyAirFriction(this.ball, dt);
 
     resolveBallWallCollision(this.ball);
+    resolveBallCeilingCollision(this.ball);
     resolveBallNetCollision(this.ball);
-    resolveBallPlayerCollision(
-      this.ball,
-      this.leftPlayer,
-      1,
-      BALL_BASE_SPEED_X
-    );
-    resolveBallPlayerCollision(
-      this.ball,
-      this.rightPlayer,
-      -1,
-      BALL_BASE_SPEED_X
-    );
+    resolveBallPlayerCollision(this.ball, this.leftPlayer);
+    resolveBallPlayerCollision(this.ball, this.rightPlayer);
 
     resolvePlayerFloorCollision(this.leftPlayer);
+    this.leftPlayer.updateState();
     resolvePlayerFloorCollision(this.rightPlayer);
+    this.rightPlayer.updateState();
 
     if (this.ball.isBelowFloor()) {
       this.scoreManager.onGroundHit(this.ball.x, NET_X, NET_WIDTH);
